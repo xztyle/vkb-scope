@@ -11,11 +11,14 @@ import {
   type Bindings,
   type Game,
 } from "../../domain/flight-map.js";
-import { actionCount, mergeProfiles, unmatched, type GameProfile, type Actions } from "../../domain/game-inputs.js";
-import { loadBindings, saveBindings, exportBindings, readFlightMap } from "../../infrastructure/flight-store.js";
+import { actionCount, importedAction, mergeProfiles, unmatched, type GameProfile, type Actions } from "../../domain/game-inputs.js";
+import {
+  loadBindings, saveBindings, exportBindings, readFlightMap, loadLabelPreferences, saveLabelPreferences,
+} from "../../infrastructure/flight-store.js";
 import mcguMap from "../../maps/mcg-ultimate.json";
 import stecsMap from "../../maps/stecs-max-mk2.json";
 import * as view from "../model/view.js";
+import { actionBadge } from "../model/labels.js";
 import { byId, el } from "./dom.js";
 import { setupKeybinds } from "./keybinds.js";
 import "../styles/flight.css";
@@ -41,6 +44,7 @@ const entries = view.groups.map((items, index) =>
 type Row = (typeof entries)[number][number];
 const ids = new Set(entries.flat().map((r) => r.id));
 const map = loadBindings(ids);
+const preferences = loadLabelPreferences();
 const { data } = map;
 const presetFiles = {
   mcgu: { label: "MCG Ultimate", file: mcguMap },
@@ -68,9 +72,12 @@ const imported = (): Actions => map.profiles.find(
 )?.inputs ?? {};
 function actions(signal: string) {
   const inputs = imported();
-  return Object.hasOwn(inputs, signal) ? inputs[signal] : [];
+  if (!Object.hasOwn(inputs, signal)) return [];
+  return inputs[signal].map((s) => importedAction(game.value, s));
 }
-const summary = (r: Row) => [saved(r).input, assignment(r), ...actions(saved(r).input)].filter(Boolean).join(" · ");
+const namesFor = (r: Row) => [...new Set([assignment(r), ...actions(saved(r).input)].filter(Boolean))];
+const summary = (r: Row) => [saved(r).input, ...namesFor(r)].filter(Boolean).join(" · ");
+const displayLabel = (r: Row) => preferences.actions ? namesFor(r).join(" · ") : summary(r);
 const candidates = new Set<string>();
 
 function showActions() {
@@ -108,7 +115,7 @@ function list() {
   const buttons = visible.map((r) => {
     const b = button(name(r), () => select(r));
     b.setAttribute("aria-pressed", String(r === current));
-    b.append(el("span", {}, summary(r) || "—"));
+    b.append(el("span", {}, displayLabel(r) || "—"));
     return b;
   });
   host.replaceChildren(...buttons);
@@ -138,14 +145,21 @@ function updatePresetButton() {
 }
 
 function pins() {
-  view.annotate(
-    view.groups[index].map((obj) => {
-      const values = rows()
-        .filter((r) => r.obj === obj && saved(r).input)
-        .map((r) => saved(r).input);
-      return [obj, values.length > 1 ? values[0] + " +" + (values.length - 1) : (values[0] ?? "")];
-    }),
-  );
+  const labels = view.groups[index].map((obj) => {
+    const controls = rows().filter((r) => r.obj === obj);
+    if (preferences.actions) {
+      const slots = controls.map((r) => ({ slot: r.slot, input: saved(r).input, actions: namesFor(r) }));
+      const badge = actionBadge(slots, current.obj === obj ? current.slot : undefined);
+      return { obj, label: badge?.label ?? "", badge };
+    }
+    const inputs = controls.map((r) => saved(r).input).filter(Boolean);
+    const label = inputs.length > 1 ? inputs[0] + " +" + (inputs.length - 1) : (inputs[0] ?? "");
+    return { obj, label };
+  });
+  const empty = ui("empty");
+  empty.hidden = guiding || !preferences.actions || labels.some((entry) => entry.label);
+  empty.textContent = `No ${game.value} actions mapped here. Import keybinds or save an action.`;
+  view.annotate(labels, (obj, slot) => choose(obj, slot, false));
 }
 
 function instruction(r: Row) {
@@ -186,6 +200,7 @@ function select(r: Row, zoom = true, mark = true) {
   ui("save").textContent = guiding ? "Save & next" : "Save";
   view.highlight(r.obj, r.slot, guiding, zoom || guiding, mark);
   list();
+  pins();
   if (guiding)
     say(
       connected
@@ -228,7 +243,6 @@ function change(i: number) {
   ui("atem").hidden = ui("thumb").hidden = !i;
   ui("title").textContent = controllers[i].name;
   select(rows()[0], false, false);
-  pins();
   detector = null;
   syncDevice();
 }
@@ -255,9 +269,9 @@ function save() {
   input.value = next.input;
   action.value = assignment(current);
   const stored = saveBindings(map);
-  pins();
   if (guiding) advance();
   else {
+    pins();
     list();
     say("Saved in this browser");
   }
@@ -279,24 +293,29 @@ function capture(signal: string) {
   else if (candidates.size > 1) say("Several inputs detected. Choose the one to save.");
 }
 
+function signalLabels(signal: string) {
+  const row = rows().find((r) => saved(r).input === signal);
+  const names = row ? namesFor(row) : actions(signal);
+  return names.length ? names : [signal];
+}
+
 export function receive(source: DeviceInfo, snapshot: InputSnapshot) {
   if (!detector || source !== connected || byId<HTMLDialogElement>("keybinds").open) return;
   const signals = detector.read(snapshot);
   if (!signals.length) return;
-  say(signals.join(" · "));
+  say((preferences.actions && !guiding ? signals.flatMap(signalLabels) : signals).join(" · "));
   if (guiding) signals.forEach(capture);
   else if (!dirty()) {
     const match = rows().find((r) => signals.includes(saved(r).input));
     if (match && match !== current) select(match);
     else if (match) view.highlight(match.obj, match.slot, false, true);
-    else say(signals.flatMap((signal) => [signal, ...actions(signal)]).join(" · "));
+    else if (!preferences.actions) say(signals.flatMap((signal) => [signal, ...actions(signal)]).join(" · "));
   }
 }
 
 function applyMap(next: Bindings, message: string) {
   Object.assign(data, next);
   select(current, false);
-  pins();
   say(saveBindings(map) ? message : "Storage unavailable. Export the map before closing.");
 }
 
@@ -304,6 +323,7 @@ function applyKeybinds(profiles: GameProfile[], additions: Bindings) {
   if (dirty() && !confirm("Discard the unsaved edit and import these keybinds?")) return false;
   const selected = profiles.find((p) => p.game === game.value) ?? profiles[0];
   game.value = selected.game;
+  saveLabelPreferences(preferences.actions, game.value);
   map.profiles = mergeProfiles(map.profiles, profiles);
   Object.assign(data, additions);
   const device = profiles.find((p) => p.game === selected.game && p.controller === controllers[index].id) ?? selected;
@@ -348,8 +368,8 @@ function hover(obj: Object3D | null, e: PointerEvent) {
   tip.hidden = !obj;
   if (!obj) return;
   const bindings = rows()
-    .filter((r) => r.obj === obj && summary(r))
-    .map((r) => r.slot + " · " + summary(r));
+    .filter((r) => r.obj === obj && displayLabel(r))
+    .map((r) => r.slot + " · " + displayLabel(r));
   tip.textContent = [obj.name, ...bindings].join("\n");
   const target = e.target as HTMLElement;
   tip.style.left = Math.max(4, Math.min(e.offsetX + 12, target.clientWidth - 228)) + "px";
@@ -363,9 +383,9 @@ function toggleGuide() {
   if (!guiding) status();
 }
 
-function choose(obj: Object3D, slot?: string) {
+function choose(obj: Object3D, slot?: string, zoom = !!slot) {
   const row = rows().find((r) => r.obj === obj && (!slot || r.slot === slot));
-  if (row) select(row, !!slot);
+  if (row) select(row, zoom);
 }
 
 function cameraButtons() {
@@ -378,9 +398,33 @@ function cameraButtons() {
   ui("thumb").onclick = view.thumbView;
 }
 
+function setLabelMode(actions: boolean) {
+  preferences.actions = actions;
+  ui("ids").setAttribute("aria-pressed", String(!actions));
+  ui("game-actions").setAttribute("aria-pressed", String(actions));
+  ui("tip").hidden = true;
+  if (!current) return;
+  saveLabelPreferences(actions, game.value);
+  pins();
+  list();
+}
+
+function setupLabels() {
+  game.replaceChildren(...games.map((s) => new Option(s, s)));
+  game.value = preferences.game;
+  ui("ids").onclick = () => setLabelMode(false);
+  ui("game-actions").onclick = () => setLabelMode(true);
+  setLabelMode(preferences.actions);
+  game.onchange = () => {
+    action.value = assignment(current);
+    ui("action-label").textContent = game.value;
+    setLabelMode(preferences.actions);
+  };
+}
+
 function setup() {
   cameraButtons();
-  game.replaceChildren(...games.map((s) => new Option(s, s)));
+  setupLabels();
   ui("guide").onclick = toggleGuide;
   presetButton.onclick = loadPreset;
   ui("skip").onclick = advance;
@@ -393,11 +437,6 @@ function setup() {
   ui("save").onclick = save;
   ui("stick").onclick = () => change(0);
   ui("throttle").onclick = () => change(1);
-  game.onchange = () => {
-    action.value = assignment(current);
-    ui("action-label").textContent = game.value;
-    list();
-  };
   search.oninput = list;
   input.oninput = showActions;
   slots.onchange = () => choose(current.obj, slots.value);

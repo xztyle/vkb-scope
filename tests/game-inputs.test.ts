@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  actionCount, actionLabel, gameInput, identifyController, mergeProfiles, starBinding, unmatched,
+  actionCount, actionLabel, gameInput, identifyController, importedAction, mergeProfiles, starBinding, unmatched,
   type GameProfile,
 } from "../src/domain/game-inputs.ts";
 
@@ -43,6 +43,10 @@ test("game buttons, rotation axes, sliders and hats share the calibrated signal 
 
 test("actions have readable labels and unknown identifiers keep their meaning", () => {
   assert.equal(actionLabel("UseBoostJuice"), "Boost");
+  assert.equal(actionLabel("v_power_toggle"), "Toggle power");
+  assert.equal(importedAction("Star Citizen", "Power toggle"), "Toggle power");
+  assert.equal(importedAction("Elite Dangerous", "Power toggle"), "Power toggle");
+  assert.equal(importedAction("Star Citizen", "Custom title"), "Custom title");
   assert.equal(actionLabel("v_ifcs_speed_limiter_abs"), "Speed limiter");
   assert.equal(actionLabel("PitchAxisRaw"), "Pitch Axis");
   assert.equal(actionLabel("v_some_new_action"), "Some new action");

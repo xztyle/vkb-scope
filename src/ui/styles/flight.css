@@ -12,7 +12,7 @@
 .flight-toolbar {
   margin-bottom: var(--sp-3);
 }
-.flight-toolbar .viewswitch {
+.flight-toolbar .viewswitch:first-child {
   margin-right: auto;
 }
 .flight-layout {
@@ -48,6 +48,7 @@
   position: absolute;
 }
 .flight-cameras {
+  z-index: 1;
   top: var(--sp-4);
   left: var(--sp-4);
   right: var(--sp-4);
@@ -67,6 +68,11 @@
 }
 #flight-title {
   font-weight: 650;
+}
+#flight-empty,
+#flight-turn {
+  color: var(--studio-mark);
+  font-size: 0.85rem;
 }
 #flight-halo {
   pointer-events: none;
@@ -107,6 +113,79 @@
   white-space: nowrap;
   border: 1px solid;
   padding: var(--sp-1) var(--sp-2);
+}
+.flight-callout:not([hidden]) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: max-content;
+  max-width: min(200px, 28%);
+  padding: 7px 10px;
+  transform: translateY(-50%);
+  font: 550 0.82rem/1.25 var(--font);
+  text-align: left;
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px var(--studio-dark);
+  cursor: pointer;
+}
+.flight-callout::before,
+.flight-callout::after {
+  content: "";
+  position: absolute;
+  left: var(--edge);
+  top: 50%;
+  pointer-events: none;
+  background: var(--studio-mark);
+  box-shadow: 0 0 3px var(--studio-dark);
+}
+.flight-callout::before {
+  width: var(--length);
+  height: 1px;
+  transform: rotate(var(--angle));
+  transform-origin: left center;
+}
+.flight-callout::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--studio-dark);
+  transform: translate(calc(var(--dx) - 50%), calc(var(--dy) - 50%));
+}
+.flight-callout:is(:hover, :focus-visible, .selected) {
+  z-index: 1;
+  color: var(--accent);
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+.flight-callout:is(:hover, :focus-visible, .selected)::before {
+  height: 2px;
+}
+.flight-callout:is(:hover, :focus-visible, .selected)::after {
+  box-shadow: 0 0 0 3px var(--studio-mark), 0 0 14px var(--studio-mark);
+}
+.flight-callout span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.flight-callout small,
+.flight-callout b {
+  font: 11px var(--font-mono);
+  color: var(--accent);
+}
+.flight-callout small {
+  flex: none;
+}
+.flight-callout b {
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-glow);
 }
 .flight-inspector {
   display: flex;
@@ -222,6 +301,17 @@
     top: var(--sp-2);
     left: var(--sp-2);
     gap: var(--sp-1);
+  }
+  .flight-stage:has(.flight-callout) {
+    min-height: 400px;
+  }
+  .flight-callout:not([hidden]) {
+    font-size: 0.75rem;
+    gap: var(--sp-1);
+    padding: var(--sp-1) 6px;
+  }
+  .flight-callout span {
+    -webkit-line-clamp: 3;
   }
   #flight .flight-cameras .btn,
   #flight .flight-toolbar .viewswitch button {

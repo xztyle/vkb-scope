@@ -63,11 +63,15 @@ const titles = new Map(Object.entries({
   v_ifcs_speed_limiter_abs: "Speed limiter",
   v_toggle_qdrive_engagement: "Toggle quantum drive",
   v_toggle_landing_system: "Toggle landing gear",
+  v_deploy_landing_system: "Deploy landing gear",
+  v_retract_landing_system: "Retract landing gear",
+  v_master_mode_cycle: "Cycle master mode",
   v_master_mode_set_nav: "Switch to NAV mode",
   v_master_mode_set_scm: "Switch to SCM mode",
   v_strafe_longitudinal: "Strafe forward / back",
   v_strafe_lateral: "Strafe left / right",
   v_strafe_vertical: "Strafe up / down",
+  v_power_toggle: "Toggle power",
   v_power_toggle_shields: "Toggle shield power",
   v_power_toggle_thrusters: "Toggle thruster power",
   v_power_toggle_weapons: "Toggle weapon power",
@@ -83,6 +87,19 @@ export function actionLabel(raw: string): string {
     .replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
     .replace(/_+/g, " ").trim();
   return titles.get(raw) ?? (label.charAt(0).toUpperCase() + label.slice(1));
+}
+
+// Older Star Citizen imports saved generated titles. Keep those maps usable without a fresh import.
+const previousTitles = new Map([
+  ["Power toggle", "v_power_toggle"],
+  ["Deploy landing system", "v_deploy_landing_system"],
+  ["Retract landing system", "v_retract_landing_system"],
+  ["Master mode cycle", "v_master_mode_cycle"],
+]);
+
+export function importedAction(game: string, title: string): string {
+  const original = game === "Star Citizen" && previousTitles.get(title);
+  return original ? actionLabel(original) : title;
 }
 
 export function mergeProfiles(existing: GameProfile[], incoming: GameProfile[]): GameProfile[] {

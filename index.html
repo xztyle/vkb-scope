@@ -124,6 +124,10 @@
             <button id="flight-throttle" type="button">STECS Max Mk.II</button>
           </div>
           <button class="btn" id="flight-preset" type="button" hidden>Load preset</button>
+          <div class="viewswitch" role="group" aria-label="3D map labels">
+            <button id="flight-ids" type="button">Button IDs</button>
+            <button id="flight-game-actions" type="button">Game actions</button>
+          </div>
           <select id="flight-game" aria-label="Game"></select>
           <button class="btn" id="flight-keybinds" type="button" aria-haspopup="dialog">Import keybinds</button>
           <button class="btn" id="flight-connect">Connect VKB</button>
@@ -143,6 +147,8 @@
             </div>
             <div class="flight-caption">
               <div id="flight-title"></div>
+              <div id="flight-empty" hidden></div>
+              <div id="flight-turn" hidden>Rotate or change views to see assigned controls.</div>
               <div id="flight-status" role="status">Loading model…</div>
             </div>
           </section>

@@ -75,6 +75,13 @@ its STEM and ATEM panels. Swappable modules and firmware settings can differ.
 5. Select **Finish** to browse. Press a mapped button to locate it, click a
    part to inspect its directions, or search for an input or game action.
 
+Switch between **Button IDs** and **Game actions** above the model. Pick a
+game to see your imported or manually saved actions. Lines point to the
+assigned controls. A **+N** marks additional actions. Hover over a control
+or select a direction in the side panel to see its other assignments.
+Search still finds button numbers in either view. Scope remembers the
+label view and game in this browser.
+
 This guide records a reference map. It never recalibrates your hardware or
 changes game settings. Both games share the same physical inputs and keep
 separate action names. Scope stores the map in this browser for this site.

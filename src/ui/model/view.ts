@@ -1,5 +1,7 @@
 import * as T from "three";
-import { byId } from "../components/dom.js";
+import { byId, el } from "../components/dom.js";
+import { callout, positionCallouts } from "./callouts.js";
+import type { actionBadge } from "./labels.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { studio } from "./studio.js";
 import { gunfighter } from "./stick.js";
@@ -27,7 +29,8 @@ let device = 0,
   selected: T.Object3D,
   animation: ReturnType<typeof motion>,
   active = false;
-let visible = false,
+let needsFraming = true,
+  visible = false,
   frame = 0;
 const halo = byId("flight-halo");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,7 +50,31 @@ function angle(name: string) {
   return device ? [0.53, 0.38, 1] : [-0.22, 0.28, 1];
 }
 
+function project(obj: T.Object3D) {
+  return midpoint(obj.children.find((c) => c.name === "actuator") ?? obj).project(camera);
+}
+
+// Fit the projected controls between the label columns on preset views.
+// Leave the camera alone during manual rotation and zoom.
+function frameModel() {
+  needsFraming = false;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  if (active || !badges[0]?.action) return;
+  models[device].updateMatrixWorld(true);
+  const width = canvas.clientWidth;
+  const gutter = Math.min(200, width * 0.28) + (width < 500 ? 14 : 32);
+  let extent = 0;
+  for (const { obj } of badges) {
+    const point = project(obj);
+    if (Math.abs(point.y) <= 1 && Math.abs(point.x) <= 1) extent = Math.max(extent, Math.abs(point.x));
+  }
+  if (extent > 0 && width > 2 * gutter) camera.zoom = Math.min(1, (1 - 2 * gutter / width) / extent);
+  camera.updateProjectionMatrix();
+}
+
 function look(at: T.Vector3, dir: number[], distance: number) {
+  needsFraming = true;
   orbit.target.copy(at);
   camera.position
     .copy(at)
@@ -123,6 +150,7 @@ export function highlight(obj: T.Object3D, slot: string, play: boolean, zoom: bo
   highlights.clear();
   selected = obj;
   animation = motion(obj, slot);
+  if (active !== play) needsFraming = true;
   active = play;
   halo.hidden = !mark;
   if (play) light(animation.part);
@@ -158,6 +186,7 @@ function draw(time: number) {
     animation.move(t);
     invalidate();
   }
+  if (needsFraming) frameModel();
   render();
   positionHalo(t);
   positionBadges();
@@ -182,7 +211,6 @@ new ResizeObserver(() => {
   if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.updateProjectionMatrix();
   if (active) focus();
   else face();
 }).observe(canvas);
@@ -217,35 +245,50 @@ export function picking(
   };
   canvas.onpointerleave = (e) => hover(null, e);
 }
-let badges: { obj: T.Object3D; node: HTMLSpanElement }[] = [];
+type Annotation = { obj: T.Object3D; label: string; badge?: ReturnType<typeof actionBadge> };
+let badges: { obj: T.Object3D; node: HTMLElement; action: boolean }[] = [];
 
-export function annotate(values: [T.Object3D, string][]) {
+export function annotate(values: Annotation[], pick: (obj: T.Object3D, slot: string) => void) {
+  const next = values.filter(({ label }) => label);
+  if (next.length !== badges.length || next.some(({ obj, badge }, i) =>
+    badges[i].obj !== obj || badges[i].action !== !!badge,
+  )) needsFraming = true;
   for (const { node } of badges) node.remove();
   badges = [];
-  for (const [obj, text] of values) {
-    if (!text) continue;
-    const node = document.createElement("span");
-    node.className = "flight-pin";
-    node.textContent = text;
+  for (const { obj, label, badge } of next) {
+    const node = badge
+      ? callout(badge, obj.name, () => pick(obj, badge.slot))
+      : el("span", { className: "flight-pin" }, label);
+    node.hidden = true;
     canvas.parentElement?.append(node);
-    badges.push({ node, obj });
+    badges.push({ node, obj, action: !!badge });
   }
   invalidate();
 }
 
 function positionBadges() {
   const used: number[][] = [];
-  for (const { node, obj } of badges) {
-    node.hidden = true;
-    if (active) continue;
-    const point = midpoint(obj.children.find((c) => c.name === "actuator") ?? obj).project(camera);
-    const x = ((point.x + 1) * canvas.clientWidth) / 2,
-      y = ((1 - point.y) * canvas.clientHeight) / 2;
-    if (used.some(([a, b]) => Math.abs(x - a) < 90 && Math.abs(y - b) < 28) || !isVisible(point, obj))
+  const anchors = [];
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  for (const { node, obj, action } of badges) {
+    if (active) {
+      node.hidden = true;
       continue;
-    node.hidden = false;
+    }
+    const point = project(obj);
+    const x = ((point.x + 1) * width) / 2, y = ((1 - point.y) * height) / 2;
+    node.hidden = used.some(([a, b]) => Math.abs(x - a) < 90 && Math.abs(y - b) < 28) || !isVisible(point, obj);
+    if (node.hidden) continue;
+    if (action) {
+      node.style.visibility = "hidden";
+      node.classList.toggle("selected", obj === selected && !halo.hidden);
+      anchors.push({ x, y, node, selected: obj === selected });
+      continue;
+    }
     node.style.left = x + "px";
     node.style.top = y + "px";
     used.push([x, y]);
   }
+  byId("flight-turn").hidden = active || !badges[0]?.action || anchors.length > 0;
+  if (anchors.length && canvas.parentElement) positionCallouts(canvas.parentElement, anchors);
 }

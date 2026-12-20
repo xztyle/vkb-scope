@@ -3,7 +3,25 @@ import type { GameProfile } from "../domain/game-inputs.js";
 import { downloadJson } from "./layout-store.js";
 
 const key = "vkb-scope:flight-map:v1";
+const labelsKey = "vkb-scope:flight-labels:v1";
 export type FlightMap = { data: Bindings; profiles: GameProfile[] };
+
+export function loadLabelPreferences() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(labelsKey) ?? "null");
+    return { actions: prefs?.actions === true, game: games.find((g) => g === prefs?.game) ?? games[0] };
+  } catch {
+    return { actions: false, game: games[0] };
+  }
+}
+
+export function saveLabelPreferences(actions: boolean, game: string) {
+  try {
+    localStorage.setItem(labelsKey, JSON.stringify({ actions, game }));
+  } catch {
+    // The switch still works for the current session.
+  }
+}
 
 function validProfile(value: unknown): value is GameProfile {
   if (!value || typeof value !== "object") return false;
