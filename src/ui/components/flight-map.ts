@@ -11,11 +11,13 @@ import {
   type Bindings,
   type Game,
 } from "../../domain/flight-map.js";
-import { loadBindings, saveBindings, exportBindings } from "../../infrastructure/flight-store.js";
+import { actionCount, mergeProfiles, unmatched, type GameProfile, type Actions } from "../../domain/game-inputs.js";
+import { loadBindings, saveBindings, exportBindings, readFlightMap } from "../../infrastructure/flight-store.js";
 import mcguMap from "../../maps/mcg-ultimate.json";
 import stecsMap from "../../maps/stecs-max-mk2.json";
 import * as view from "../model/view.js";
 import { byId, el } from "./dom.js";
+import { setupKeybinds } from "./keybinds.js";
 import "../styles/flight.css";
 
 const ui = <T extends HTMLElement = HTMLElement>(name: string) => byId<T>("flight-" + name);
@@ -38,7 +40,8 @@ const entries = view.groups.map((items, index) =>
 );
 type Row = (typeof entries)[number][number];
 const ids = new Set(entries.flat().map((r) => r.id));
-const data = loadBindings(ids);
+const map = loadBindings(ids);
+const { data } = map;
 const presetFiles = {
   mcgu: { label: "MCG Ultimate", file: mcguMap },
   stecs: { label: "STECS", file: stecsMap },
@@ -60,8 +63,36 @@ const name = (r: Row) => r.obj.name + (r.slot === "Press" ? "" : " · " + r.slot
 const saved = (r: Row) => data[r.id] ?? { input: "" };
 const assignment = (r: Row) => saved(r)[game.value as Game] ?? "";
 const dirty = () => input.value !== saved(current).input || action.value !== assignment(current);
-const summary = (r: Row) => [saved(r).input, assignment(r)].filter(Boolean).join(" · ");
+const imported = (): Actions => map.profiles.find(
+  (p) => p.controller === controllers[index].id && p.game === game.value,
+)?.inputs ?? {};
+function actions(signal: string) {
+  const inputs = imported();
+  return Object.hasOwn(inputs, signal) ? inputs[signal] : [];
+}
+const summary = (r: Row) => [saved(r).input, assignment(r), ...actions(saved(r).input)].filter(Boolean).join(" · ");
 const candidates = new Set<string>();
+
+function showActions() {
+  const host = ui("actions");
+  const signal = input.value.trim();
+  const names = actions(signal);
+  host.hidden = !names.length;
+  action.placeholder = names.length ? "Add a note (optional)" : "Game action (optional)";
+  const shared = rows().some((r) => r.obj !== current.obj && saved(r).input === signal);
+  host.replaceChildren(...names.map((text) => el("div", {}, text)));
+  if (shared) host.append(el("small", {}, "Multiple controls report this input"));
+}
+
+function showUnmapped(host: HTMLElement, q: string) {
+  const missing = unmatched(imported(), rows().map((r) => saved(r).input));
+  for (const signal of missing) {
+    const label = actions(signal).join(" · ");
+    if (!(signal + label).toLowerCase().replaceAll(" ", "").includes(q)) continue;
+    const title = el("strong", {}, signal + " · Unmapped");
+    host.append(el("div", { className: "flight-unmapped" }, [title, label]));
+  }
+}
 
 function button(text: string, click: () => void) {
   const b = el("button", { className: "btn" }, text);
@@ -81,16 +112,18 @@ function list() {
     return b;
   });
   host.replaceChildren(...buttons);
+  showUnmapped(host, q);
   host.scrollTop = scroll;
   const chosen = host.querySelector<HTMLElement>('[aria-pressed="true"]');
   if (chosen && !q) {
     const delta = chosen.getBoundingClientRect().top - host.getBoundingClientRect().top;
     if (delta < 0 || delta + chosen.offsetHeight > host.clientHeight) host.scrollTop += delta;
   }
-  if (!visible.length) host.textContent = "No matching controls";
+  if (!host.childElementCount) host.textContent = "No matching controls";
   ui("count").textContent =
     rows().filter((r) => saved(r).input).length + " / " + rows().length + " identified";
   updatePresetButton();
+  showActions();
 }
 
 function updatePresetButton() {
@@ -221,7 +254,7 @@ function save() {
   data[current.id] = next;
   input.value = next.input;
   action.value = assignment(current);
-  const stored = saveBindings(data);
+  const stored = saveBindings(map);
   pins();
   if (guiding) advance();
   else {
@@ -236,6 +269,7 @@ function capture(signal: string) {
   candidates.add(signal);
   const pick = () => {
     input.value = signal;
+    showActions();
     for (const b of ui("signals").children) b.setAttribute("aria-pressed", String(b.textContent === signal));
   };
   ui("signals").append(button(signal, pick));
@@ -246,7 +280,7 @@ function capture(signal: string) {
 }
 
 export function receive(source: DeviceInfo, snapshot: InputSnapshot) {
-  if (!detector || source !== connected) return;
+  if (!detector || source !== connected || byId<HTMLDialogElement>("keybinds").open) return;
   const signals = detector.read(snapshot);
   if (!signals.length) return;
   say(signals.join(" · "));
@@ -255,6 +289,7 @@ export function receive(source: DeviceInfo, snapshot: InputSnapshot) {
     const match = rows().find((r) => signals.includes(saved(r).input));
     if (match && match !== current) select(match);
     else if (match) view.highlight(match.obj, match.slot, false, true);
+    else say(signals.flatMap((signal) => [signal, ...actions(signal)]).join(" · "));
   }
 }
 
@@ -262,7 +297,23 @@ function applyMap(next: Bindings, message: string) {
   Object.assign(data, next);
   select(current, false);
   pins();
-  say(saveBindings(data) ? message : "Storage unavailable. Export the map before closing.");
+  say(saveBindings(map) ? message : "Storage unavailable. Export the map before closing.");
+}
+
+function applyKeybinds(profiles: GameProfile[], additions: Bindings) {
+  if (dirty() && !confirm("Discard the unsaved edit and import these keybinds?")) return false;
+  const selected = profiles.find((p) => p.game === game.value) ?? profiles[0];
+  game.value = selected.game;
+  map.profiles = mergeProfiles(map.profiles, profiles);
+  Object.assign(data, additions);
+  const device = profiles.find((p) => p.game === selected.game && p.controller === controllers[index].id) ?? selected;
+  change(controllers.findIndex((c) => c.id === device.controller));
+  const bound = rows().find((r) => actions(saved(r).input).length);
+  if (bound) select(bound, false);
+  const count = actionCount(profiles);
+  const message = `Imported ${count} ${count === 1 ? "action" : "actions"}. Search by action or input.`;
+  say(saveBindings(map) ? message : "Storage unavailable. Export before closing.");
+  return true;
 }
 
 function loadPreset() {
@@ -278,10 +329,13 @@ function loadPreset() {
 async function importMap() {
   try {
     const file = field("file").files?.[0];
-    const next = file && file.size <= 500000 ? parseBindings(JSON.parse(await file.text()), ids) : null;
-    if (!next || !Object.keys(next).length) return say("Choose a valid VKB Scope 3D map.");
+    const next = file && file.size <= 4000000 ? readFlightMap(JSON.parse(await file.text()), ids) : null;
+    if (!next || (!Object.keys(next.data).length && !next.profiles.length)) {
+      return say("Choose a valid VKB Scope 3D map.");
+    }
     if (!confirm("Merge this map and replace matching entries?")) return;
-    applyMap(next, "Map imported");
+    map.profiles = mergeProfiles(map.profiles, next.profiles);
+    applyMap(next.data, "Map imported");
   } catch {
     say("Could not read this map.");
   } finally {
@@ -333,6 +387,7 @@ function setup() {
   ui("retry").onclick = () => {
     select(current);
     input.value = "";
+    showActions();
     say("Ready for another press");
   };
   ui("save").onclick = save;
@@ -344,13 +399,19 @@ function setup() {
     list();
   };
   search.oninput = list;
+  input.oninput = showActions;
   slots.onchange = () => choose(current.obj, slots.value);
   view.picking((obj) => choose(obj), hover);
-  ui("export").onclick = () => exportBindings(data);
+  ui("export").onclick = () => exportBindings(map);
   ui("import").onclick = () => field("file").click();
   field("file").onchange = importMap;
 }
 setup();
+setupKeybinds({
+  map,
+  missing: (id) => missingInputs(data, presets[controllers.findIndex((c) => c.id === id)].bindings ?? {}),
+  apply: applyKeybinds,
+});
 
 export function display(visible: boolean, live: readonly DeviceInfo[]) {
   view.setVisible(visible);

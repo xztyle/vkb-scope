@@ -13,7 +13,7 @@ const flightConnect = byId<HTMLButtonElement>("flight-connect");
 const host = byId("devices");
 let flight: typeof import("./ui/components/flight-map.js") | undefined;
 let loading = false;
-let view: View = location.hash === "#3d" || location.hash === "#stecs" ? "flight" : "panels";
+let view: View = ["#3d", "#stecs", "#keybinds"].includes(location.hash) ? "flight" : "panels";
 let frame = 0;
 
 function showError(error: unknown) {
@@ -127,6 +127,12 @@ async function restore() {
 declare const __BUILD__: string;
 
 function init() {
+  window.addEventListener("hashchange", () => {
+    if (location.hash !== "#keybinds") return;
+    view = "flight";
+    applyView();
+    if (flight) byId("flight-keybinds").click();
+  });
   byId("build").textContent = `build ${__BUILD__}`;
   for (const id of ["panels", "blueprint", "flight"] as const) {
     byId("view-" + id).onclick = () => {

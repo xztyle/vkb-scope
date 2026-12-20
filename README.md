@@ -82,6 +82,34 @@ Use **Export map** and **Import map** to transfer it between sites or browsers.
 These files are separate from Blueprint layouts. The 3D view needs WebGL 2.
 The browser loads its rendering code only when you open it.
 
+### Import Star Citizen and Elite Dangerous keybinds
+
+1. Open [Import keybinds](https://xztyle.github.io/vkb-scope/#keybinds) or
+   drop your files onto the **3D map**. You can add one file from each game
+   together or pick them from different folders.
+2. Check the controller beside each device. Scope recognises the Gunfighter
+   MCG Ultimate and STECS Max Mk.II by name or USB ID. Choose the controller
+   yourself if the file only says `js1` or `js2`. Expand the action count
+   to preview what Scope found.
+3. Choose **Import**. Select a game and search for an action, click a part
+   or press a button. Each input shows all its actions for that game.
+
+| Game | File to choose |
+|---|---|
+| Star Citizen | Under `StarCitizen/LIVE/USER/Client/0`, pick `Profiles/default/actionmaps.xml` or an [exported layout](https://support.robertsspaceindustries.com/hc/en-us/articles/360000183328-Create-export-and-import-custom-profiles) from `Controls/Mappings`. Only the joystick assignments present in the file can be imported. |
+| Elite Dangerous | Pick the active `.binds` file, such as `Custom.4.2.binds`, in `%LOCALAPPDATA%/Frontier Developments/Elite Dangerous/Options/Bindings`. On Steam Proton, start at `steamapps/compatdata/359320/pfx/drive_c/users/steamuser/AppData/Local`. |
+
+Scope reads the files locally. It skips keyboard and mouse actions. A modifier
+on a joystick action stays with that action. **Unmapped** means the game
+uses an input that has no physical match on your 3D map. You can still
+search for it. Calibrating that input later links the action automatically.
+
+If your controller map has gaps, you can use the built-in presets to fill
+them during import. Your own labels and saved inputs take priority. After
+changing a game setting, import its file again. **Update keybinds** replaces
+only the imported actions for the selected game and controller pairs.
+**Export map** includes imported actions. The original game files stay unchanged.
+
 ### MCG Ultimate and STECS Max Mk.II presets
 
 Each preset fills blank inputs only on the selected controller. It keeps

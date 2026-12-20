@@ -125,6 +125,7 @@
           </div>
           <button class="btn" id="flight-preset" type="button" hidden>Load preset</button>
           <select id="flight-game" aria-label="Game"></select>
+          <button class="btn" id="flight-keybinds" type="button" aria-haspopup="dialog">Import keybinds</button>
           <button class="btn" id="flight-connect">Connect VKB</button>
         </div>
         <div class="flight-layout">
@@ -158,6 +159,7 @@
               <select id="flight-slots" aria-label="Direction or stage"></select>
               <div id="flight-signals"></div>
               <label>Controller input<input id="flight-input" placeholder="Button number, hat or axis" maxlength="48"></label>
+              <div id="flight-actions" hidden></div>
               <label><span id="flight-action-label"></span><input id="flight-action" maxlength="140" placeholder="Game action (optional)"></label>
               <div class="flight-row">
                 <button class="btn" id="flight-skip">Skip</button>
@@ -174,6 +176,42 @@
             </div>
           </aside>
         </div>
+        <dialog id="keybinds" class="card" aria-labelledby="keybinds-title">
+          <header class="flight-row">
+            <h2 id="keybinds-title">Import keybinds</h2>
+            <button class="btn" id="keybinds-close" type="button" aria-label="Close">✕</button>
+          </header>
+          <div class="keybinds-body">
+            <button id="keybinds-pick" type="button">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              <strong>Choose files or drop them here</strong>
+              <span>Star Citizen .xml &nbsp;·&nbsp; Elite Dangerous .binds</span>
+            </button>
+            <input type="file" id="keybinds-files" hidden multiple accept=".xml,.binds">
+            <details id="keybinds-help">
+              <summary>Where are my files?</summary>
+              <p><strong>Star Citizen</strong> · Use <code>Profiles/default/actionmaps.xml</code>
+                or an exported layout in <code>Controls/Mappings</code> under
+                <code>StarCitizen/LIVE/USER/Client/0</code>.</p>
+              <p><strong>Elite Dangerous</strong> · Choose your custom <code>.binds</code> in
+                <code>%LOCALAPPDATA%/Frontier Developments/Elite Dangerous/Options/Bindings</code>.
+                Steam Proton uses <code>steamapps/compatdata/359320/pfx/drive_c/users/steamuser/AppData/Local</code>.</p>
+            </details>
+            <div id="keybinds-errors" role="alert"></div>
+            <div id="keybinds-sources"></div>
+            <label id="keybinds-fill" hidden><input type="checkbox" id="keybinds-presets" checked>
+              Fill blank inputs with the VKB presets for the selected devices</label>
+            <p id="keybinds-note">Add both games together or one at a time. Files stay on this device.
+              Keyboard and mouse actions are skipped.</p>
+          </div>
+          <footer class="flight-row">
+            <span id="keybinds-total" role="status">No files selected</span>
+            <button class="btn btn--primary" id="keybinds-apply" type="button" disabled>Import</button>
+          </footer>
+        </dialog>
       </main>
 
       <footer class="footer">

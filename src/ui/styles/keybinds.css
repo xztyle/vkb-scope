@@ -1,0 +1,175 @@
+#keybinds {
+  color: var(--text);
+  padding: 0;
+  width: min(590px, 94vw);
+  max-height: 90dvh;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+#keybinds[open] {
+  display: flex;
+  flex-direction: column;
+}
+#keybinds::backdrop {
+  background: color-mix(in srgb, var(--studio-dark) 78%, transparent);
+  backdrop-filter: blur(5px);
+}
+#keybinds > header,
+#keybinds > footer {
+  padding: var(--sp-4) var(--sp-5);
+}
+#keybinds-title {
+  font-size: 1.15rem;
+  margin: 0;
+}
+#keybinds > footer {
+  border-top: 1px solid var(--border);
+}
+.keybinds-body {
+  padding: 0 var(--sp-5) var(--sp-4);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#keybinds-pick {
+  width: 100%;
+  padding: var(--sp-5) var(--sp-3);
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+#keybinds-pick:hover,
+#keybinds.dragging #keybinds-pick {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+#keybinds.has-files #keybinds-pick {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+}
+#keybinds.has-files #keybinds-pick svg {
+  width: 20px;
+  height: 20px;
+}
+#keybinds.has-files #keybinds-pick > :last-child {
+  display: none;
+}
+#keybinds-pick span,
+#keybinds details,
+#keybinds-note,
+#keybinds-fill,
+.keybinds-file small {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+#keybinds-help,
+#keybinds-note,
+#keybinds-fill,
+.keybinds-file {
+  margin: var(--sp-3) 0 0;
+}
+#keybinds summary {
+  cursor: pointer;
+  width: fit-content;
+}
+#keybinds summary:hover {
+  color: var(--accent);
+}
+#keybinds-fill:not([hidden]) {
+  display: block;
+  accent-color: var(--accent);
+}
+.keybinds-file {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-3) var(--sp-4);
+}
+#keybinds .keybinds-file header,
+.keybinds-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.keybinds-file small,
+.flight-unmapped strong {
+  display: block;
+}
+.keybinds-device {
+  padding: var(--sp-2) 0 var(--sp-1);
+  margin-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+  font: 0.8rem var(--font-mono);
+}
+#flight .keybinds-device select {
+  max-width: 55%;
+  font-size: 0.8rem;
+}
+.keybinds-preview {
+  max-height: 180px;
+  overflow: auto;
+  margin-top: var(--sp-2);
+}
+.keybinds-preview > div {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: var(--sp-2);
+  color: var(--text);
+  padding: var(--sp-1) 0;
+}
+#keybinds .keybinds-preview span,
+#flight-actions {
+  color: var(--accent);
+}
+#keybinds-errors,
+.keybinds-preview .unplaced,
+#keybinds .keybinds-preview .unplaced span,
+.flight-unmapped strong,
+#flight-actions small {
+  color: var(--warn);
+}
+#flight-actions,
+.flight-unmapped {
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+  padding: var(--sp-2);
+  background: var(--accent-glow);
+  border-radius: var(--radius-sm);
+}
+#flight-actions {
+  max-height: 90px;
+  overflow: auto;
+}
+.flight-unmapped {
+  background: var(--warn-glow);
+  margin-top: var(--sp-1);
+}
+#flight #flight-list button span {
+  max-width: 58%;
+}
+#flight-tip {
+  max-height: 90%;
+  overflow: hidden;
+}
+@media (max-width: 550px) {
+  .keybinds-device {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #flight .keybinds-device select {
+    max-width: 100%;
+  }
+  #keybinds > header,
+  #keybinds > footer,
+  .keybinds-body {
+    padding-inline: var(--sp-3);
+  }
+}
