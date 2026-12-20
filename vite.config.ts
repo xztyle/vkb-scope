@@ -15,5 +15,17 @@ const commit = (() => {
 export default defineConfig({
   base: process.env.VKB_SCOPE_BASE ?? "/vkb-scope/",
   define: { __BUILD__: JSON.stringify(commit) },
-  build: { target: "es2022", outDir: "dist" },
+  build: {
+    target: "es2022",
+    outDir: "dist",
+    rollupOptions: {
+      output: {
+        // Keep the 3D engine cached across changes to the controller models.
+        manualChunks(id) {
+          if (id.endsWith("/three/build/three.core.js")) return "three-core";
+          if (id.includes("/node_modules/three/")) return "three-renderer";
+        },
+      },
+    },
+  },
 });

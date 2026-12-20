@@ -1,6 +1,11 @@
 /* Design tokens. Nothing else in the app hardcodes a colour or a size step. */
 
 :root {
+  --studio-light: #65717c;
+  --studio-mid: #394450;
+  --studio-dark: #161c25;
+  --studio-text: #f4f7fc;
+  --studio-mark: #67ffdc;
   color-scheme: dark light;
 
   /* Palette — dark is the default; light values live in the media query below. */

@@ -4,6 +4,12 @@ import type { Severity } from "../../domain/diagnostics.js";
 
 type Child = Node | string;
 
+export const byId = <T extends HTMLElement = HTMLElement>(id: string): T => {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`missing element #${id}`);
+  return node as T;
+};
+
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: Partial<Pick<HTMLElementTagNameMap[K], "className" | "id" | "title">> = {},

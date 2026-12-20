@@ -33,6 +33,18 @@ diagnostic instrument, not a configurator.
 | **Centre offset** | Where a self-centring axis actually rests, relative to true centre. |
 | **Report rate** | Live reports per second — a device that stalls or disconnects shows up immediately. |
 
+## Connect the stick and throttle together
+
+Choose **Connect VKB device** for the first controller, then **Add device** for
+the second. The two readouts sit side by side on wide screens and stack on
+small ones. Each shows its own last input, live diagnostics and Blueprint.
+**Reset stats** and **Disconnect** only affect the controller above them.
+Scope reconnects both supported VKBs on reload if the browser still grants access.
+
+In **3D map**, both input readouts stay visible. Select the stick or throttle
+to inspect and calibrate it. Only that controller can fill the selected input.
+If both report Button 1, their assignments stay separate.
+
 ## Views
 
 **Panels** — the detailed readout: per-axis tracks with explored range, the full
@@ -45,11 +57,34 @@ The blueprint starts as a schematic of *what the device reports*, because a HID
 report descriptor says "128 buttons" and never says which one is the pinky
 trigger — a physically accurate picture cannot be derived from the protocol.
 
-### Mapping your device (once)
+### 3D map
 
-No manufacturer publishes usable schematics of these controllers, so the
-picture has to come from you — which also means this works for any device ever
-made, not just ones somebody drew.
+Open **3D map** or use `#stecs` to open the throttle directly. You can rotate
+and zoom both models before connecting. They approximate the Gunfighter Mk.IV
+with MCG Ultimate (`231d:0125`) and STECS Max Mk.II (`231d:012e`), including
+its STEM and ATEM panels. Swappable modules and firmware settings can differ.
+
+1. Select a model and choose **Connect VKB**. If its map is empty,
+   **Calibrate** starts automatically when the device connects.
+2. Move the highlighted control as shown. Each motion repeats unless your
+   system asks for reduced motion. Use **Focus** to return to the target.
+3. Check the detected button number, hat direction or axis. For a two-stage
+   trigger, choose the signal for the requested stage. Use **Retry** to recapture.
+4. Optionally type the action for Star Citizen or Elite Dangerous. Choose
+   **Save & next**. Use **Skip** for controls your setup does not report.
+5. Select **Finish** to browse. Press a mapped button to locate it, click a
+   part to inspect its directions, or search for an input or game action.
+
+This guide records a reference map. It never recalibrates your hardware or
+changes game settings. Both games share the same physical inputs and keep
+separate action names. Scope stores the map in this browser for this site.
+Use **Export map** and **Import map** to transfer it between sites or browsers.
+These files are separate from Blueprint layouts. The 3D view needs WebGL 2.
+The browser loads its rendering code only when you open it.
+
+### Mapping your device in Blueprint
+
+Use your own photo to place button numbers on any controller.
 
 1. **Load device photo** — a photo of your controller, or the vendor's product
    render. It's downscaled and stored in your browser, and becomes the backdrop
@@ -118,8 +153,8 @@ npm run dev      # http://localhost:5173
 npm run build    # static site in dist/
 ```
 
-The build is a static bundle with no runtime dependencies and no network access —
-it can be hosted anywhere, or opened from disk.
+Serve the static bundle over HTTPS or use `npm run preview` on localhost.
+All models and scripts ship with the app. Controller data stays in the browser.
 
 ## How it's put together
 
@@ -134,6 +169,7 @@ src/
     webhid-adapter.ts  the ONLY module that touches navigator.hid
     hid-report.ts      generic HID report-descriptor parser and decoder
   ui/
+    model/          3D controller geometry, animation and camera controls
     components/     small panels that own their DOM and update in place
     styles/         design tokens, then everything else
 ```

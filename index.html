@@ -22,9 +22,9 @@
         <div class="viewswitch" id="viewswitch" role="group" aria-label="View">
           <button id="view-panels" type="button" aria-pressed="true">Panels</button>
           <button id="view-blueprint" type="button" aria-pressed="false">Blueprint</button>
+          <button id="view-flight" type="button" aria-pressed="false">3D map</button>
         </div>
-        <button id="reset" class="btn hidden-when-idle">Reset stats</button>
-        <button id="disconnect" class="btn hidden-when-idle">Disconnect</button>
+        <button id="add-device" class="btn btn--primary hidden">Add device</button>
       </header>
 
       <!-- Browser can't do WebHID at all -->
@@ -59,56 +59,120 @@
           <button id="connect" class="btn btn--primary">Connect VKB device</button>
           <button id="connect-any" class="btn">Any HID controller</button>
         </div>
-        <p id="error" class="badge badge--bad hidden" style="margin-top: var(--sp-4)"></p>
       </section>
 
-      <!-- Live state -->
-      <main id="dashboard" class="hidden">
-        <div class="card" style="margin-bottom: var(--sp-4)">
-          <div class="section-title">
-            <span id="device-name">Device</span>
-            <span id="device-meta" class="section-title__count"></span>
+      <p id="error" class="badge badge--bad hidden" role="alert"></p>
+      <div id="devices" class="grid"></div>
+
+      <template id="device-template">
+        <section class="device">
+          <header class="card device-bar">
+            <div class="device-identity">
+              <strong id="device-name"></strong>
+              <span class="device-signal" id="last-input">Waiting for input</span>
+            </div>
+            <button id="reset" class="btn">Reset stats</button>
+            <button id="disconnect" class="btn">Disconnect</button>
+          </header>
+          <div id="dashboard" class="grid">
+            <div class="card">
+              <div id="device-meta" class="section-title__count"></div>
+              <div id="stats" class="stats"></div>
+            </div>
+            <div class="grid grid--split">
+              <section class="card">
+                <h2 class="section-title">Axes</h2>
+                <div id="axes"></div>
+              </section>
+
+              <section class="card">
+                <h2 class="section-title">Hat switches</h2>
+                <div id="hats" class="hats"></div>
+              </section>
+            </div>
+
+            <section class="card">
+              <h2 class="section-title">Buttons</h2>
+              <div id="buttons" class="buttons"></div>
+            </section>
           </div>
-          <div id="stats" class="stats"></div>
-        </div>
-
-        <div class="grid grid--split">
-          <section class="card">
-            <h2 class="section-title">Axes</h2>
-            <div id="axes"></div>
-          </section>
-
-          <section class="card">
-            <h2 class="section-title">Hat switches</h2>
-            <div id="hats" class="hats"></div>
-          </section>
-        </div>
-
-        <section class="card" style="margin-top: var(--sp-4)">
-          <h2 class="section-title">Buttons</h2>
-          <div id="buttons" class="buttons"></div>
-        </section>
-      </main>
-
-      <!-- Blueprint view: a schematic of what's detected, not a picture of the
-           device — a HID descriptor never says where a button physically is. -->
-      <main id="blueprint-view" class="hidden">
-        <section class="card">
-          <h2 class="section-title">
-            Schematic
-            <span class="section-title__count">derived from the report descriptor</span>
-          </h2>
-          <div class="maptools">
-            <button id="map-edit" class="btn" type="button" aria-pressed="false">Map buttons</button>
-            <button id="map-image" class="btn" type="button">Load device photo</button>
-            <button id="map-image-clear" class="btn" type="button">Remove photo</button>
-            <button id="map-export" class="btn" type="button">Export layout</button>
-            <button id="map-import" class="btn" type="button">Import layout</button>
-            <button id="map-clear" class="btn" type="button">Clear layout</button>
-            <span id="map-hint" class="maphint"></span>
+          <div id="blueprint-view">
+            <section class="card">
+              <h2 class="section-title">
+                Schematic
+                <span class="section-title__count">derived from the report descriptor</span>
+              </h2>
+              <div class="maptools">
+                <button id="map-edit" class="btn" type="button" aria-pressed="false">Map buttons</button>
+                <button id="map-image" class="btn" type="button">Load device photo</button>
+                <button id="map-image-clear" class="btn" type="button">Remove photo</button>
+                <button id="map-export" class="btn" type="button">Export layout</button>
+                <button id="map-import" class="btn" type="button">Import layout</button>
+                <button id="map-clear" class="btn" type="button">Clear layout</button>
+                <span id="map-hint" class="maphint"></span>
+              </div>
+              <div id="blueprint"></div>
+            </section>
           </div>
-          <div id="blueprint"></div>
         </section>
+      </template>
+
+      <main id="flight" class="hidden">
+        <div class="flight-toolbar">
+          <div class="viewswitch" role="group" aria-label="Controller">
+            <button id="flight-stick" type="button">Gunfighter Mk.IV</button>
+            <button id="flight-throttle" type="button">STECS Max Mk.II</button>
+          </div>
+          <select id="flight-game" aria-label="Game"></select>
+          <button class="btn" id="flight-connect">Connect VKB</button>
+        </div>
+        <div class="flight-layout">
+          <section class="flight-stage" aria-label="3D controller">
+            <canvas id="flight-canvas"></canvas>
+            <div id="flight-halo" hidden></div>
+            <div id="flight-tip" hidden></div>
+            <div class="flight-cameras" role="group" aria-label="Camera">
+              <button class="btn" id="flight-face">Grip</button>
+              <button class="btn" id="flight-rear">Triggers</button>
+              <button class="btn" id="flight-thumb" hidden>Thumb</button>
+              <button class="btn" id="flight-atem" hidden>ATEM</button>
+              <button class="btn" id="flight-panel">Brake</button>
+              <button class="btn" id="flight-overview">Overview</button>
+            </div>
+            <div class="flight-caption">
+              <div id="flight-title"></div>
+              <div id="flight-status" role="status">Loading model…</div>
+            </div>
+          </section>
+          <aside class="card flight-inspector">
+            <div class="flight-row"><span id="flight-count"></span>
+              <button class="btn btn--primary" id="flight-guide">Calibrate</button>
+            </div>
+            <div class="flight-editor">
+              <div id="flight-prompt"></div>
+              <div class="flight-row">
+                <h2 id="flight-name"></h2>
+                <button class="btn" id="flight-focus">Focus</button>
+              </div>
+              <select id="flight-slots" aria-label="Direction or stage"></select>
+              <div id="flight-signals"></div>
+              <label>Controller input<input id="flight-input" placeholder="Button number, hat or axis" maxlength="48"></label>
+              <label><span id="flight-action-label"></span><input id="flight-action" maxlength="140" placeholder="Game action (optional)"></label>
+              <div class="flight-row">
+                <button class="btn" id="flight-skip">Skip</button>
+                <button class="btn" id="flight-retry">Retry</button>
+                <button class="btn btn--primary" id="flight-save">Save</button>
+              </div>
+            </div>
+            <input id="flight-search" aria-label="Find a control" type="search" placeholder="Find a button, control or action…">
+            <div id="flight-list"></div>
+            <div class="flight-row">
+              <button class="btn" id="flight-export">Export map</button>
+              <button class="btn" id="flight-import">Import map</button>
+              <input hidden id="flight-file" type="file" accept=".json">
+            </div>
+          </aside>
+        </div>
       </main>
 
       <footer class="footer">

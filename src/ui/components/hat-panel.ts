@@ -17,9 +17,12 @@ export class HatPanel {
 
   update(hats: ReadonlyMap<string, number | null>): void {
     if (hats.size === 0) {
+      if (this.dials.size === 0 && this.host.childElementCount) return;
+      this.dials.clear();
       this.host.replaceChildren(el("p", { className: "empty" }, "No hat switches reported."));
       return;
     }
+    if (!this.dials.size) this.host.replaceChildren();
     let index = 0;
     for (const [id, degrees] of hats) {
       index += 1;

@@ -37,11 +37,15 @@ export function clearLayout(deviceKey: string): void {
 
 export function downloadLayout(layout: DeviceLayout): void {
   const safeName = (layout.deviceName || layout.deviceKey).replace(/[^a-z0-9]+/gi, "-");
-  const blob = new Blob([JSON.stringify(layout, null, 2)], { type: "application/json" });
+  downloadJson(`vkb-scope-layout-${safeName.toLowerCase()}.json`, layout);
+}
+
+export function downloadJson(name: string, value: unknown): void {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `vkb-scope-layout-${safeName.toLowerCase()}.json`;
+  link.download = name;
   link.click();
   URL.revokeObjectURL(url);
 }

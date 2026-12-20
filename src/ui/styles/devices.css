@@ -1,0 +1,156 @@
+/* Each controller owns its panels, even when both report Button 1. */
+#error {
+  margin-bottom: var(--sp-3);
+}
+
+.device {
+  min-width: 0;
+}
+
+.device-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.device-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.device-identity strong,
+.device-signal {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.device-identity strong {
+  font-size: 0.91rem;
+}
+
+.device-signal {
+  color: var(--text-muted);
+  font: 0.82rem/1.5 var(--font-mono);
+}
+
+.device-signal::before {
+  margin-left: var(--sp-1);
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--sp-2);
+  background: var(--ok);
+  border-radius: 50%;
+}
+
+.device-signal[data-active="true"] {
+  color: var(--accent);
+}
+
+.device-signal[data-active="true"]::before {
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  background: var(--accent);
+}
+
+.device-bar .btn {
+  padding: var(--sp-2);
+  font-size: 0.82rem;
+}
+
+.section-title__count + .stats {
+  margin-top: var(--sp-2);
+}
+
+.paired .grid,
+.paired .grid--split {
+  gap: var(--sp-3);
+}
+
+.paired .card {
+  padding: var(--sp-3);
+}
+
+.paired .stats {
+  gap: var(--sp-1);
+}
+
+.paired .stat {
+  flex: 1 1 80px;
+  padding: var(--sp-2);
+}
+
+.paired .stat__label {
+  font-size: 0.66rem;
+  letter-spacing: 0;
+}
+
+.paired .stat__value {
+  font-size: 0.92rem;
+}
+
+.paired .buttons {
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+
+.paired .key {
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.paired .axis {
+  padding: var(--sp-1) 0;
+}
+
+.paired .axis__head {
+  margin-bottom: var(--sp-1);
+}
+
+.paired .axis__notes:empty {
+  display: none;
+}
+
+.paired .track {
+  height: 7px;
+}
+
+.paired .grid--split {
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 30%);
+}
+
+.paired .hats {
+  gap: var(--sp-2);
+  justify-content: center;
+}
+
+@media (min-width: 940px) {
+  .paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 939px) {
+  .compact {
+    gap: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .device-bar {
+    flex-wrap: wrap;
+  }
+  .device-identity {
+    flex-basis: 100%;
+  }
+  .paired .buttons {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .paired .grid--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

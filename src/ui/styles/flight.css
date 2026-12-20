@@ -1,0 +1,234 @@
+.flight-toolbar,
+.flight-row,
+.flight-cameras {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.flight-row {
+  justify-content: space-between;
+}
+.flight-toolbar {
+  margin-bottom: var(--sp-3);
+}
+.flight-toolbar .viewswitch {
+  margin-right: auto;
+}
+.flight-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: var(--sp-3);
+  height: clamp(640px, calc(100dvh - 186px - var(--devices-height, 0px)), 900px);
+}
+.flight-stage {
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    ellipse at 48% 37%,
+    var(--studio-light),
+    var(--studio-mid) 50%,
+    var(--studio-dark) 96%
+  );
+}
+#flight-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  display: block;
+}
+.flight-cameras,
+.flight-caption,
+#flight-tip,
+#flight-halo,
+.flight-pin {
+  position: absolute;
+}
+.flight-cameras {
+  top: var(--sp-4);
+  left: var(--sp-4);
+  right: var(--sp-4);
+}
+.flight-caption {
+  pointer-events: none;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  padding: var(--sp-6) var(--sp-4) var(--sp-4);
+  background: linear-gradient(transparent, var(--studio-dark));
+  color: var(--studio-text);
+  text-shadow: 0 1px 4px var(--studio-dark);
+}
+#flight-status {
+  font-size: 0.83rem;
+}
+#flight-title {
+  font-weight: 650;
+}
+#flight-halo {
+  pointer-events: none;
+  width: 90px;
+  height: 90px;
+  text-align: center;
+  line-height: 1;
+  font-size: 32px;
+  padding-top: 90px;
+  color: var(--studio-mark);
+  text-shadow: 0 1px 4px var(--studio-dark);
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  box-shadow:
+    0 0 18px var(--accent-glow),
+    inset 0 0 16px var(--accent-glow);
+}
+#flight-tip,
+.flight-pin {
+  pointer-events: none;
+  background: var(--bg);
+  color: var(--text);
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+  white-space: pre-line;
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+#flight-tip {
+  z-index: 2;
+}
+.flight-pin {
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  font: 12px var(--font-mono);
+  max-width: 104px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 1px solid;
+  padding: var(--sp-1) var(--sp-2);
+}
+.flight-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-4);
+}
+#flight-count,
+#flight-prompt,
+.flight-editor label {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+#flight-prompt {
+  color: var(--accent);
+}
+.flight-editor {
+  background: var(--bg-elevated);
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+#flight-name {
+  font-size: 1.2rem;
+  margin: var(--sp-2) 0;
+}
+.flight-inspector input,
+.flight-inspector select {
+  width: 100%;
+  letter-spacing: 0;
+}
+.flight-editor label {
+  display: block;
+  margin: var(--sp-3) 0;
+}
+.flight-editor input {
+  margin-top: var(--sp-1);
+}
+#flight .btn,
+#flight select,
+#flight input {
+  font: 500 0.83rem var(--font);
+  padding: var(--sp-2) var(--sp-3);
+}
+#flight select,
+#flight input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+#flight-save {
+  flex: 1;
+}
+#flight-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  max-height: 82px;
+  overflow: auto;
+}
+#flight-signals button {
+  margin-top: var(--sp-1);
+}
+#flight-list {
+  flex: 1;
+  overflow: auto;
+  min-height: 76px;
+}
+#flight-list button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  gap: var(--sp-2);
+  overflow-wrap: anywhere;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+#flight-list button:hover {
+  border-color: var(--border-strong);
+}
+#flight-list button span {
+  font: 12px var(--font-mono);
+  text-align: right;
+  color: var(--accent);
+}
+#flight .btn[aria-pressed="true"] {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+@media (max-width: 840px) {
+  .flight-layout {
+    display: block;
+    height: auto;
+  }
+  .flight-stage {
+    height: 48dvh;
+    min-height: 320px;
+  }
+  .flight-inspector {
+    margin-top: var(--sp-3);
+  }
+  #flight-list {
+    flex: auto;
+    max-height: 260px;
+  }
+  .flight-cameras {
+    top: var(--sp-2);
+    left: var(--sp-2);
+    gap: var(--sp-1);
+  }
+  #flight .flight-cameras .btn,
+  #flight .flight-toolbar .viewswitch button {
+    padding: var(--sp-2);
+  }
+}
+
+#devices:not(:empty) ~ #flight {
+  --devices-height: 84px;
+}
