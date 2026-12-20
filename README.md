@@ -82,6 +82,19 @@ Use **Export map** and **Import map** to transfer it between sites or browsers.
 These files are separate from Blueprint layouts. The 3D view needs WebGL 2.
 The browser loads its rendering code only when you open it.
 
+### STECS Max Mk.II preset
+
+Open the [STECS 3D map](https://xztyle.github.io/vkb-scope/#stecs) and choose
+**Load STECS preset** to fill blank inputs. This keeps your saved inputs,
+game actions and stick map. The button is disabled if you already have all
+the preset inputs.
+
+The [original export](src/maps/stecs-max-mk2.json) contains 87 assignments
+across 42 controls. It leaves **MB2 up**, **MB2 down** and the separate
+**Gear lever axis** entry blank. All three lever positions use **Axis Dial**.
+Check two shared numbers if your configuration differs. Mode 1 and 2 both
+use Button 4. EN1 counterclockwise and SW1 up both use Button 64.
+
 ### Mapping your device in Blueprint
 
 Use your own photo to place button numbers on any controller.

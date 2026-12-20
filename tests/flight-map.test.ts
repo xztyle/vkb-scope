@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { InputChanges, controllerIndex, parseBindings } from "../src/domain/flight-map.ts";
+import { InputChanges, controllerIndex, missingInputs, parseBindings } from "../src/domain/flight-map.ts";
+import stecsMap from "../src/maps/stecs-max-mk2.json" with { type: "json" };
 
 const device = {
   vendorId: 0x231d,
@@ -58,6 +59,34 @@ test("bindings keep both games and reject unknown controls or malformed entries"
     parseBindings({ version: 1, data: { [id]: { input: "Button 1", "Star Citizen": [] } } }, ids),
     null,
   );
+});
+
+test("the STECS export preserves the recorded inputs, including shared button numbers", () => {
+  const ids = new Set(Object.keys(stecsMap.data).filter((id) => id.startsWith("stecs/")));
+  const preset = parseBindings(stecsMap, ids);
+  assert.ok(preset);
+  assert.equal(ids.size, 87);
+  assert.equal(preset["stecs/Left throttle/Axis"].input, "Axis Y");
+  assert.equal(preset["stecs/Right throttle/Axis"].input, "Axis X");
+  assert.equal(preset["stecs/Mode/1"].input, "Button 4");
+  assert.equal(preset["stecs/Mode/2"].input, "Button 4");
+  assert.equal(preset["stecs/SW1/Up"].input, "Button 64");
+  assert.equal(preset["stecs/EN1/Counterclockwise"].input, "Button 64");
+});
+
+test("the preset fills only missing inputs and leaves both games and the stick alone", () => {
+  const saved = {
+    "mcgu/AP OFF/Press": { input: "Button 2" },
+    "stecs/SYS/Press": { input: "Button 128" },
+    "stecs/START/Press": { input: "", "Star Citizen": "Boost", "Elite Dangerous": "Lights" },
+  };
+  const additions = missingInputs(saved, stecsMap.data);
+  assert.equal(Object.keys(additions).length, 86);
+  assert.equal(additions["stecs/SYS/Press"], undefined);
+  assert.deepEqual(additions["stecs/START/Press"], { ...saved["stecs/START/Press"], input: "Button 2" });
+  assert.deepEqual(additions["stecs/B5/Press"], { input: "Button 55" });
+  assert.equal(additions["mcgu/AP OFF/Press"], undefined);
+  assert.deepEqual(missingInputs({ ...saved, ...additions }, stecsMap.data), {});
 });
 
 test("two analog controls with the same label can be mapped independently", () => {

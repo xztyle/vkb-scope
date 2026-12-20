@@ -6,10 +6,13 @@ import {
   controllers,
   controllerIndex,
   games,
+  missingInputs,
   parseBindings,
+  type Bindings,
   type Game,
 } from "../../domain/flight-map.js";
 import { loadBindings, saveBindings, exportBindings } from "../../infrastructure/flight-store.js";
+import stecsMap from "../../maps/stecs-max-mk2.json";
 import * as view from "../model/view.js";
 import { byId, el } from "./dom.js";
 import "../styles/flight.css";
@@ -35,6 +38,8 @@ const entries = view.groups.map((items, index) =>
 type Row = (typeof entries)[number][number];
 const ids = new Set(entries.flat().map((r) => r.id));
 const data = loadBindings(ids);
+const preset = parseBindings(stecsMap, new Set([...ids].filter((id) => id.startsWith("stecs/"))));
+const presetButton = ui<HTMLButtonElement>("preset");
 let index = 0,
   current: Row,
   guiding = false,
@@ -76,6 +81,16 @@ function list() {
   if (!visible.length) host.textContent = "No matching controls";
   ui("count").textContent =
     rows().filter((r) => saved(r).input).length + " / " + rows().length + " identified";
+  updatePresetButton();
+}
+
+function updatePresetButton() {
+  presetButton.hidden = controllers[index].id !== "stecs" || !preset;
+  if (presetButton.hidden || !preset) return;
+  presetButton.disabled = !Object.keys(preset).some((id) => !data[id]?.input);
+  presetButton.title = presetButton.disabled
+    ? "All preset inputs are mapped"
+    : "Fill blank inputs and keep saved assignments";
 }
 
 function pins() {
@@ -231,16 +246,30 @@ export function receive(source: DeviceInfo, snapshot: InputSnapshot) {
     else if (match) view.highlight(match.obj, match.slot, false, true);
   }
 }
+
+function applyMap(next: Bindings, message: string) {
+  Object.assign(data, next);
+  select(current, false);
+  pins();
+  say(saveBindings(data) ? message : "Storage unavailable. Export the map before closing.");
+}
+
+function loadPreset() {
+  if (!preset || controllers[index].id !== "stecs") return;
+  const additions = missingInputs(data, preset);
+  const count = Object.keys(additions).length;
+  if (!count || (dirty() && !confirm("Discard the unsaved edit and fill blank STECS inputs?"))) return;
+  guiding = false;
+  applyMap(additions, `STECS preset loaded · ${count} added · Saved assignments kept`);
+}
+
 async function importMap() {
   try {
     const file = field("file").files?.[0];
     const next = file && file.size <= 500000 ? parseBindings(JSON.parse(await file.text()), ids) : null;
     if (!next || !Object.keys(next).length) return say("Choose a valid VKB Scope 3D map.");
     if (!confirm("Merge this map and replace matching entries?")) return;
-    Object.assign(data, next);
-    select(current, false);
-    pins();
-    say(saveBindings(data) ? "Map imported" : "Storage unavailable. Export the map before closing.");
+    applyMap(next, "Map imported");
   } catch {
     say("Could not read this map.");
   } finally {
@@ -287,6 +316,7 @@ function setup() {
   cameraButtons();
   game.replaceChildren(...games.map((s) => new Option(s, s)));
   ui("guide").onclick = toggleGuide;
+  presetButton.onclick = loadPreset;
   ui("skip").onclick = advance;
   ui("retry").onclick = () => {
     select(current);

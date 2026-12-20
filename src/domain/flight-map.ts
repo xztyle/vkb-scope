@@ -32,6 +32,15 @@ export function parseBindings(raw: unknown, ids: ReadonlySet<string>): Bindings 
   return bindings;
 }
 
+// A shared preset supplies physical inputs only. Keep the owner's game actions.
+export function missingInputs(saved: Bindings, preset: Bindings): Bindings {
+  const additions: Bindings = {};
+  for (const [id, { input }] of Object.entries(preset)) {
+    if (input && !saved[id]?.input) additions[id] = { ...saved[id], input };
+  }
+  return additions;
+}
+
 const directions = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 
 // Keep one baseline per field. Separate input reports can omit fields and a

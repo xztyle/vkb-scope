@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "data": {
+    "stecs/START/Press": {
+      "input": "Button 2",
+      "Star Citizen": ""
+    },
+    "stecs/SYS/Press": {
+      "input": "Button 1",
+      "Star Citizen": ""
+    },
+    "stecs/Mode/1": {
+      "input": "Button 4",
+      "Star Citizen": ""
+    },
+    "stecs/Mode/2": {
+      "input": "Button 4",
+      "Star Citizen": ""
+    },
+    "stecs/Mode/3": {
+      "input": "Button 5",
+      "Star Citizen": ""
+    },
+    "stecs/Mode/4": {
+      "input": "Button 6",
+      "Star Citizen": ""
+    },
+    "stecs/Mode/5": {
+      "input": "Button 7",
+      "Star Citizen": ""
+    },
+    "stecs/TGL/Up": {
+      "input": "Button 62",
+      "Star Citizen": ""
+    },
+    "stecs/TGL/Down": {
+      "input": "Button 63",
+      "Star Citizen": ""
+    },
+    "stecs/Gear lever/Up": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "stecs/Gear lever/Center": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "stecs/Gear lever/Down": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "stecs/EN1/Press": {
+      "input": "Button 68",
+      "Star Citizen": ""
+    },
+    "stecs/EN1/Clockwise": {
+      "input": "Button 65",
+      "Star Citizen": ""
+    },
+    "stecs/EN1/Counterclockwise": {
+      "input": "Button 64",
+      "Star Citizen": ""
+    },
+    "stecs/SW1/Up": {
+      "input": "Button 64",
+      "Star Citizen": ""
+    },
+    "stecs/SW1/Press": {
+      "input": "Button 57",
+      "Star Citizen": ""
+    },
+    "stecs/SW1/Down": {
+      "input": "Button 58",
+      "Star Citizen": ""
+    },
+    "stecs/A1/Press": {
+      "input": "Button 48",
+      "Star Citizen": ""
+    },
+    "stecs/EN2/Press": {
+      "input": "Button 69",
+      "Star Citizen": ""
+    },
+    "stecs/EN2/Clockwise": {
+      "input": "Button 67",
+      "Star Citizen": ""
+    },
+    "stecs/EN2/Counterclockwise": {
+      "input": "Button 66",
+      "Star Citizen": ""
+    },
+    "stecs/SW2/Up": {
+      "input": "Button 59",
+      "Star Citizen": ""
+    },
+    "stecs/SW2/Press": {
+      "input": "Button 60",
+      "Star Citizen": ""
+    },
+    "stecs/SW2/Down": {
+      "input": "Button 61",
+      "Star Citizen": ""
+    },
+    "stecs/A2/Press": {
+      "input": "Button 49",
+      "Star Citizen": ""
+    },
+    "stecs/B1/Press": {
+      "input": "Button 51",
+      "Star Citizen": ""
+    },
+    "stecs/B2/Press": {
+      "input": "Button 52",
+      "Star Citizen": ""
+    },
+    "stecs/B3/Press": {
+      "input": "Button 53",
+      "Star Citizen": ""
+    },
+    "stecs/B4/Press": {
+      "input": "Button 54",
+      "Star Citizen": ""
+    },
+    "stecs/B5/Press": {
+      "input": "Button 55",
+      "Star Citizen": ""
+    },
+    "stecs/C1/Press": {
+      "input": "Button 50",
+      "Star Citizen": ""
+    },
+    "stecs/ARMED/Press": {
+      "input": "Button 15",
+      "Star Citizen": ""
+    },
+    "stecs/SAFE/Press": {
+      "input": "Button 10",
+      "Star Citizen": ""
+    },
+    "stecs/ATEM 1/Press": {
+      "input": "Button 11",
+      "Star Citizen": ""
+    },
+    "stecs/ATEM 2/Press": {
+      "input": "Button 12",
+      "Star Citizen": ""
+    },
+    "stecs/ATEM 3/Press": {
+      "input": "Button 13",
+      "Star Citizen": ""
+    },
+    "stecs/ATEM 4/Press": {
+      "input": "Button 14",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Press": {
+      "input": "Button 20",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Up": {
+      "input": "Button 16",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Right": {
+      "input": "Button 18",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Down": {
+      "input": "Button 17",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Left": {
+      "input": "Button 19",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Clockwise": {
+      "input": "Button 9",
+      "Star Citizen": ""
+    },
+    "stecs/Multi-stick/Counterclockwise": {
+      "input": "Button 8",
+      "Star Citizen": ""
+    },
+    "stecs/Left throttle/Axis": {
+      "input": "Axis Y",
+      "Star Citizen": ""
+    },
+    "stecs/Left aft trigger/Press": {
+      "input": "Button 21",
+      "Star Citizen": ""
+    },
+    "stecs/RST/Press": {
+      "input": "Button 24",
+      "Star Citizen": ""
+    },
+    "stecs/Ring encoder/Clockwise": {
+      "input": "Button 25",
+      "Star Citizen": ""
+    },
+    "stecs/Ring encoder/Counterclockwise": {
+      "input": "Button 26",
+      "Star Citizen": ""
+    },
+    "stecs/Side encoder/Clockwise": {
+      "input": "Button 28",
+      "Star Citizen": ""
+    },
+    "stecs/Side encoder/Counterclockwise": {
+      "input": "Button 27",
+      "Star Citizen": ""
+    },
+    "stecs/Weapon select/Press": {
+      "input": "Button 23",
+      "Star Citizen": ""
+    },
+    "stecs/Left forward trigger/Press": {
+      "input": "Button 22",
+      "Star Citizen": ""
+    },
+    "stecs/Right forward trigger/Press": {
+      "input": "Button 30",
+      "Star Citizen": ""
+    },
+    "stecs/Right throttle/Axis": {
+      "input": "Axis X",
+      "Star Citizen": ""
+    },
+    "stecs/Right aft trigger/Press": {
+      "input": "Button 29",
+      "Star Citizen": ""
+    },
+    "stecs/ENT/Press": {
+      "input": "Button 31",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Press": {
+      "input": "Button 34",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Up": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Right": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Down": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Left": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/X axis": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "stecs/MB1/Y axis": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "stecs/MB2/Press": {
+      "input": "Button 36",
+      "Star Citizen": ""
+    },
+    "stecs/MB2/Right": {
+      "input": "Button 46",
+      "Star Citizen": ""
+    },
+    "stecs/MB2/Left": {
+      "input": "Button 47",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Press": {
+      "input": "Button 32",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Up": {
+      "input": "Axis Ry",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Right": {
+      "input": "Axis Rx",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Down": {
+      "input": "Axis Ry",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Left": {
+      "input": "Axis Rx",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/X axis": {
+      "input": "Axis Rx",
+      "Star Citizen": ""
+    },
+    "stecs/OTS/Y axis": {
+      "input": "Axis Ry",
+      "Star Citizen": ""
+    },
+    "stecs/RADIO/Press": {
+      "input": "Button 35",
+      "Star Citizen": ""
+    },
+    "stecs/RADIO/Up": {
+      "input": "Button 45",
+      "Star Citizen": ""
+    },
+    "stecs/RADIO/Right": {
+      "input": "Button 42",
+      "Star Citizen": ""
+    },
+    "stecs/RADIO/Down": {
+      "input": "Button 44",
+      "Star Citizen": ""
+    },
+    "stecs/RADIO/Left": {
+      "input": "Button 43",
+      "Star Citizen": ""
+    },
+    "stecs/BRK/Press": {
+      "input": "Button 33",
+      "Star Citizen": ""
+    },
+    "stecs/BRK/Up": {
+      "input": "Button 38",
+      "Star Citizen": ""
+    },
+    "stecs/BRK/Right": {
+      "input": "Button 40",
+      "Star Citizen": ""
+    },
+    "stecs/BRK/Down": {
+      "input": "Button 39",
+      "Star Citizen": ""
+    },
+    "stecs/BRK/Left": {
+      "input": "Button 41",
+      "Star Citizen": ""
+    },
+    "stecs/OP EXEC/Press": {
+      "input": "Button 37",
+      "Star Citizen": ""
+    },
+    "stecs/Thumb axis/Axis": {
+      "input": "Axis Z",
+      "Star Citizen": ""
+    }
+  }
+}
