@@ -12,6 +12,7 @@ import {
   type Game,
 } from "../../domain/flight-map.js";
 import { loadBindings, saveBindings, exportBindings } from "../../infrastructure/flight-store.js";
+import mcguMap from "../../maps/mcg-ultimate.json";
 import stecsMap from "../../maps/stecs-max-mk2.json";
 import * as view from "../model/view.js";
 import { byId, el } from "./dom.js";
@@ -38,7 +39,15 @@ const entries = view.groups.map((items, index) =>
 type Row = (typeof entries)[number][number];
 const ids = new Set(entries.flat().map((r) => r.id));
 const data = loadBindings(ids);
-const preset = parseBindings(stecsMap, new Set([...ids].filter((id) => id.startsWith("stecs/"))));
+const presetFiles = {
+  mcgu: { label: "MCG Ultimate", file: mcguMap },
+  stecs: { label: "STECS", file: stecsMap },
+};
+const presets = controllers.map(({ id }, i) => {
+  const { label, file } = presetFiles[id];
+  const bindings = parseBindings(file, new Set(entries[i].map((row) => row.id)));
+  return { label, bindings };
+});
 const presetButton = ui<HTMLButtonElement>("preset");
 let index = 0,
   current: Row,
@@ -85,9 +94,11 @@ function list() {
 }
 
 function updatePresetButton() {
-  presetButton.hidden = controllers[index].id !== "stecs" || !preset;
-  if (presetButton.hidden || !preset) return;
-  presetButton.disabled = !Object.keys(preset).some((id) => !data[id]?.input);
+  const { label, bindings } = presets[index];
+  presetButton.hidden = !bindings;
+  if (!bindings) return;
+  presetButton.textContent = `Load ${label} preset`;
+  presetButton.disabled = !Object.keys(bindings).some((id) => !data[id]?.input);
   presetButton.title = presetButton.disabled
     ? "All preset inputs are mapped"
     : "Fill blank inputs and keep saved assignments";
@@ -255,12 +266,13 @@ function applyMap(next: Bindings, message: string) {
 }
 
 function loadPreset() {
-  if (!preset || controllers[index].id !== "stecs") return;
-  const additions = missingInputs(data, preset);
+  const { label, bindings } = presets[index];
+  if (!bindings) return;
+  const additions = missingInputs(data, bindings);
   const count = Object.keys(additions).length;
-  if (!count || (dirty() && !confirm("Discard the unsaved edit and fill blank STECS inputs?"))) return;
+  if (!count || (dirty() && !confirm(`Discard the unsaved edit and fill blank ${label} inputs?`))) return;
   guiding = false;
-  applyMap(additions, `STECS preset loaded · ${count} added · Saved assignments kept`);
+  applyMap(additions, `${label} preset loaded · ${count} added · Saved assignments kept`);
 }
 
 async function importMap() {

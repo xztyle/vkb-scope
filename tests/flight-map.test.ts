@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { InputChanges, controllerIndex, missingInputs, parseBindings } from "../src/domain/flight-map.ts";
+import mcguMap from "../src/maps/mcg-ultimate.json" with { type: "json" };
 import stecsMap from "../src/maps/stecs-max-mk2.json" with { type: "json" };
 
 const device = {
@@ -59,6 +60,33 @@ test("bindings keep both games and reject unknown controls or malformed entries"
     parseBindings({ version: 1, data: { [id]: { input: "Button 1", "Star Citizen": [] } } }, ids),
     null,
   );
+});
+
+test("the MCG Ultimate preset keeps the recorded reset directions and trigger inputs", () => {
+  const ids = new Set(Object.keys(mcguMap.data).filter((id) => id.startsWith("mcgu/")));
+  const preset = parseBindings(mcguMap, ids);
+  assert.ok(preset);
+  assert.equal(ids.size, 40);
+  assert.equal(preset["mcgu/Reset/Down"].input, "Button 12");
+  assert.equal(preset["mcgu/Reset/Left"].input, "Button 13");
+  assert.equal(preset["mcgu/Main trigger/Stage 1"].input, "Axis Dial");
+  assert.equal(preset["mcgu/Brake lever/Axis"].input, "Axis Dial");
+  assert.equal(preset["mcgu/Flip trigger/Axis"], undefined);
+});
+
+test("loading both presets in either order keeps custom inputs and game actions", () => {
+  const custom = {
+    "mcgu/Grip/Twist": { input: "Axis Rx" },
+    "mcgu/AP OFF/Press": { input: "", "Star Citizen": "Boost", "Elite Dangerous": "Lights" },
+  };
+  const grip = { ...custom, ...missingInputs(custom, mcguMap.data) };
+  const throttle = { ...custom, ...missingInputs(custom, stecsMap.data) };
+  const both = { ...grip, ...missingInputs(grip, stecsMap.data) };
+  assert.deepEqual(both, { ...throttle, ...missingInputs(throttle, mcguMap.data) });
+  assert.equal(Object.keys(both).length, 127);
+  assert.deepEqual(both["mcgu/Grip/Twist"], custom["mcgu/Grip/Twist"]);
+  assert.deepEqual(both["mcgu/AP OFF/Press"], { ...custom["mcgu/AP OFF/Press"], input: "Button 4" });
+  assert.deepEqual(missingInputs(both, mcguMap.data), {});
 });
 
 test("the STECS export preserves the recorded inputs, including shared button numbers", () => {

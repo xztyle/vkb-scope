@@ -82,14 +82,24 @@ Use **Export map** and **Import map** to transfer it between sites or browsers.
 These files are separate from Blueprint layouts. The 3D view needs WebGL 2.
 The browser loads its rendering code only when you open it.
 
-### STECS Max Mk.II preset
+### MCG Ultimate and STECS Max Mk.II presets
+
+Each preset fills blank inputs only on the selected controller. It keeps
+your saved inputs and game actions. The button is disabled when you already
+have all the preset inputs.
+
+#### Gunfighter Mk.IV with MCG Ultimate
+
+Open the [3D map](https://xztyle.github.io/vkb-scope/#3d), select **Gunfighter
+Mk.IV** and choose **Load MCG Ultimate preset**. The [grip map](src/maps/mcg-ultimate.json)
+has 40 assignments across 12 controls. The flip trigger axis is blank.
+The export uses **Axis Dial** for both the brake lever and the first stage
+of the main trigger. Check these two controls on your grip.
+
+#### STECS Max Mk.II
 
 Open the [STECS 3D map](https://xztyle.github.io/vkb-scope/#stecs) and choose
-**Load STECS preset** to fill blank inputs. This keeps your saved inputs,
-game actions and stick map. The button is disabled if you already have all
-the preset inputs.
-
-The [original export](src/maps/stecs-max-mk2.json) contains 87 assignments
+**Load STECS preset**. The [original export](src/maps/stecs-max-mk2.json) contains 87 assignments
 across 42 controls. It leaves **MB2 up**, **MB2 down** and the separate
 **Gear lever axis** entry blank. All three lever positions use **Axis Dial**.
 Check two shared numbers if your configuration differs. Mode 1 and 2 both

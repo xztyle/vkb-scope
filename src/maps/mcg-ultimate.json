@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "data": {
+    "mcgu/AP OFF/Press": {
+      "input": "Button 4",
+      "Star Citizen": ""
+    },
+    "mcgu/LVLNG/Press": {
+      "input": "Button 5",
+      "Star Citizen": ""
+    },
+    "mcgu/GUN/Press": {
+      "input": "Button 6",
+      "Star Citizen": ""
+    },
+    "mcgu/Master mode/Press": {
+      "input": "Button 8",
+      "Star Citizen": ""
+    },
+    "mcgu/Master mode/Up": {
+      "input": "Button 28",
+      "Star Citizen": ""
+    },
+    "mcgu/Master mode/Right": {
+      "input": "Button 29",
+      "Star Citizen": ""
+    },
+    "mcgu/Master mode/Down": {
+      "input": "Button 30",
+      "Star Citizen": ""
+    },
+    "mcgu/Master mode/Left": {
+      "input": "Button 31",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Press": {
+      "input": "Button 32",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Up": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Right": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Down": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Left": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/X axis": {
+      "input": "Axis Rz",
+      "Star Citizen": ""
+    },
+    "mcgu/Gate control/Y axis": {
+      "input": "Axis Slider",
+      "Star Citizen": ""
+    },
+    "mcgu/MANVR/Press": {
+      "input": "Button 18",
+      "Star Citizen": ""
+    },
+    "mcgu/MANVR/Up": {
+      "input": "Button 14",
+      "Star Citizen": ""
+    },
+    "mcgu/MANVR/Right": {
+      "input": "Button 15",
+      "Star Citizen": ""
+    },
+    "mcgu/MANVR/Down": {
+      "input": "Button 16",
+      "Star Citizen": ""
+    },
+    "mcgu/MANVR/Left": {
+      "input": "Button 17",
+      "Star Citizen": ""
+    },
+    "mcgu/Reset/Press": {
+      "input": "Button 9",
+      "Star Citizen": ""
+    },
+    "mcgu/Reset/Up": {
+      "input": "Button 10",
+      "Star Citizen": ""
+    },
+    "mcgu/Reset/Right": {
+      "input": "Button 11",
+      "Star Citizen": ""
+    },
+    "mcgu/Reset/Down": {
+      "input": "Button 12",
+      "Star Citizen": ""
+    },
+    "mcgu/Reset/Left": {
+      "input": "Button 13",
+      "Star Citizen": ""
+    },
+    "mcgu/Ring finger/Press": {
+      "input": "Button 7",
+      "Star Citizen": ""
+    },
+    "mcgu/Brake lever/Axis": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "mcgu/Brake lever/Pull": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "mcgu/Brake lever/Low": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "mcgu/Brake lever/High": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "mcgu/Main trigger/Stage 1": {
+      "input": "Axis Dial",
+      "Star Citizen": ""
+    },
+    "mcgu/Main trigger/Stage 2": {
+      "input": "Button 2",
+      "Star Citizen": ""
+    },
+    "mcgu/Flip trigger/Click": {
+      "input": "Button 3",
+      "Star Citizen": ""
+    },
+    "mcgu/Flip trigger/Stage 1": {
+      "input": "Button 35",
+      "Star Citizen": ""
+    },
+    "mcgu/Flip trigger/Stage 2": {
+      "input": "Button 3",
+      "Star Citizen": ""
+    },
+    "mcgu/Flip trigger/Safe": {
+      "input": "Button 35",
+      "Star Citizen": ""
+    },
+    "mcgu/Flip trigger/Armed": {
+      "input": "Button 3",
+      "Star Citizen": ""
+    },
+    "mcgu/Grip/X axis": {
+      "input": "Axis X",
+      "Star Citizen": ""
+    },
+    "mcgu/Grip/Y axis": {
+      "input": "Axis Y",
+      "Star Citizen": ""
+    },
+    "mcgu/Grip/Twist": {
+      "input": "Axis Z",
+      "Star Citizen": ""
+    }
+  }
+}
